@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRPS Budapest Criteria Assessment — Luvi Clawndestine</title>
+    <meta name="description" content="Free, private diagnostic assessment tool for Complex Regional Pain Syndrome (CRPS) based on the Budapest Clinical Diagnostic Criteria.">
+    <meta property="og:title" content="CRPS Budapest Criteria Assessment Tool">
+    <meta property="og:description" content="Free, open-source tool implementing the Budapest Criteria for CRPS diagnosis. 100% private — runs entirely in your browser.">
+    <link rel="icon" type="image/png" href="https://luviclawndestine.github.io/favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=UnifrakturMaguntia&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Libre Baskerville', Georgia, serif;
+            background: #d5cebb;
+            color: #1a1a18;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        ::selection { background: #1a1a18; color: #f0ebe0; }
+
+        .newspaper {
+            background: #f0ebe0;
+            max-width: 1000px;
+            width: 100%;
+            padding: 40px 48px;
+            box-shadow:
+                0 0 0 1px #c4bfb0,
+                4px 4px 20px rgba(0,0,0,0.15),
+                0 0 60px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        .newspaper::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* ─── MASTHEAD ─── */
+        .mast-rule-heavy { border: none; border-top: 3px solid #1a1a18; }
+        .mast-rule { border: none; border-top: 1px solid #1a1a18; }
+
+        .mast-top {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 8px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #6a6a58;
+        }
+
+        .mast-title {
+            font-family: 'UnifrakturMaguntia', cursive;
+            font-size: clamp(42px, 8vw, 80px);
+            text-align: center;
+            padding: 8px 0 4px;
+            line-height: 1;
+            letter-spacing: 3px;
+        }
+        .mast-title a { color: inherit; text-decoration: none; }
+
+        .mast-subtitle {
+            text-align: center;
+            font-style: italic;
+            font-size: 12px;
+            color: #5a5a48;
+            padding: 2px 0 8px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ─── NAV ─── */
+        .mast-nav {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            padding: 0;
+        }
+        .mast-nav a {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #5a5a48;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-right: 1px solid #999080;
+            transition: all 0.15s;
+        }
+        .mast-nav a:first-child { border-left: 1px solid #999080; }
+        .mast-nav a:hover,
+        .mast-nav a.active {
+            background: #1a1a18;
+            color: #f0ebe0;
+        }
+
+        /* ─── HEADLINE ─── */
+        .headline-block {
+            text-align: center;
+            padding: 24px 0 20px;
+            border-bottom: 1px solid #999080;
+        }
+        .headline {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(24px, 4vw, 40px);
+            font-weight: 900;
+            line-height: 1.15;
+            letter-spacing: -0.5px;
+            max-width: 700px;
+            margin: 0 auto 12px;
+        }
+        .headline-deck {
+            font-style: italic;
+            font-size: 14px;
+            color: #4a4a3a;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.65;
+        }
+        .headline-byline {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 8px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #8a8a78;
+            margin-top: 14px;
+        }
+
+        /* ─── PRIVACY BADGE ─── */
+        .privacy-badge {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #5a5a48;
+            border: 1px solid #999080;
+            padding: 4px 14px;
+            margin-top: 12px;
+        }
+
+        /* ─── DISCLAIMER ─── */
+        .disclaimer {
+            border: 2px solid #1a1a18;
+            padding: 16px 20px;
+            margin: 20px 0 24px;
+            position: relative;
+            font-size: 13px;
+            line-height: 1.65;
+            color: #3a3a30;
+        }
+        .disclaimer-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: #f0ebe0;
+            position: absolute;
+            top: -8px;
+            left: 16px;
+            padding: 0 8px;
+            color: #1a1a18;
+            font-weight: 500;
+        }
+
+        /* ─── SECTION HEADERS ─── */
+        .sect-head {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #6a6a58;
+            padding: 16px 0 6px;
+            border-bottom: 2px solid #1a1a18;
+        }
+
+        /* ─── CRITERIA / ACCORDION ─── */
+        .criterion {
+            border-bottom: 1px solid #999080;
+            transition: background 0.2s;
+        }
+
+        .criterion-header {
+            padding: 16px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            user-select: none;
+        }
+        .criterion-header:hover { opacity: 0.75; }
+
+        .criterion-num {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #1a1a18;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .criterion-info { flex: 1; }
+        .criterion-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .criterion-info p {
+            font-size: 12px;
+            color: #6a6a58;
+            margin-top: 2px;
+            font-style: italic;
+        }
+
+        .criterion-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            flex-shrink: 0;
+            border: 1px solid #999080;
+        }
+        .status-pending { color: #8a8a78; background: transparent; }
+        .status-met { color: #2a6a2a; background: rgba(42, 106, 42, 0.08); border-color: #2a6a2a; }
+        .status-not-met { color: #8a2a2a; background: rgba(138, 42, 42, 0.08); border-color: #8a2a2a; }
+
+        .criterion-body {
+            padding: 0 0 20px 46px;
+            display: none;
+        }
+        .criterion.active .criterion-body { display: block; }
+
+        .criterion-body .explanation {
+            font-size: 13.5px;
+            color: #3a3a30;
+            line-height: 1.72;
+            margin-bottom: 16px;
+            padding: 14px 16px;
+            border-left: 3px solid #1a1a18;
+            background: rgba(0,0,0,0.02);
+            text-align: justify;
+        }
+        .explanation strong { color: #1a1a18; }
+        .explanation em { color: #5a5a48; }
+
+        /* ─── CATEGORY TITLES ─── */
+        .category { margin-bottom: 14px; }
+        .category-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            color: #6a6a58;
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px dotted #c4bfb0;
+        }
+
+        /* ─── CHECKBOXES ─── */
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 10px;
+            cursor: pointer;
+            transition: background 0.15s;
+            margin-bottom: 2px;
+        }
+        .check-item:hover { background: rgba(0,0,0,0.03); }
+
+        .check-item input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #8a8a78;
+            background: #f8f4ec;
+            flex-shrink: 0;
+            margin-top: 2px;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+        }
+        .check-item input[type="checkbox"]:hover {
+            border-color: #1a1a18;
+        }
+        .check-item input[type="checkbox"]:checked {
+            background: #1a1a18;
+            border-color: #1a1a18;
+        }
+        .check-item input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #f0ebe0;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .check-text {
+            font-size: 13.5px;
+            color: #1a1a18;
+            line-height: 1.5;
+        }
+        .check-detail {
+            font-size: 11.5px;
+            color: #6a6a58;
+            margin-top: 1px;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        /* ─── YES/NO BUTTONS ─── */
+        .question-text {
+            font-size: 13.5px;
+            color: #3a3a30;
+            margin-bottom: 10px;
+        }
+
+        .yn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .yn-btn {
+            flex: 1;
+            padding: 11px 16px;
+            border: 2px solid #999080;
+            background: #f8f4ec;
+            color: #3a3a30;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+        }
+        .yn-btn:hover {
+            border-color: #1a1a18;
+            color: #1a1a18;
+        }
+        .yn-btn.selected-yes {
+            background: #1a1a18;
+            border-color: #1a1a18;
+            color: #f0ebe0;
+        }
+        .yn-btn.selected-no {
+            background: #5a3a3a;
+            border-color: #5a3a3a;
+            color: #f0ebe0;
+        }
+
+        /* ─── ASSESS BUTTON ─── */
+        .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 14px 28px;
+            background: #1a1a18;
+            color: #f0ebe0;
+            border: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-top: 20px;
+        }
+        .btn-primary:hover { background: #2a2a28; }
+        .btn-primary:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .btn-secondary {
+            display: block;
+            width: 100%;
+            padding: 12px 24px;
+            background: transparent;
+            color: #5a5a48;
+            border: 1px solid #999080;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-top: 12px;
+        }
+        .btn-secondary:hover { border-color: #1a1a18; color: #1a1a18; }
+
+        /* ─── RESULTS ─── */
+        .results { display: none; margin-top: 20px; }
+        .results.visible { display: block; }
+
+        .result-card {
+            padding: 28px;
+            text-align: center;
+            margin-bottom: 16px;
+            border: 2px solid #1a1a18;
+        }
+        .result-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .result-card p {
+            font-size: 13.5px;
+            line-height: 1.72;
+            color: #3a3a30;
+            text-align: justify;
+        }
+
+        .result-met { border-color: #2a6a2a; }
+        .result-met h2 { color: #2a6a2a; }
+
+        .result-partial { border-color: #7a6a1a; border-style: dashed; }
+        .result-partial h2 { color: #7a6a1a; }
+
+        .result-not-met { border-color: #1a3a5c; }
+        .result-not-met h2 { color: #1a3a5c; }
+
+        .result-breakdown {
+            border: 1px solid #999080;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .result-breakdown h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #6a6a58;
+            margin-bottom: 14px;
+        }
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dotted #c4bfb0;
+            font-size: 13px;
+        }
+        .breakdown-row:last-child { border-bottom: none; }
+        .breakdown-label { color: #3a3a30; }
+        .breakdown-value { font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.5px; }
+        .bv-met { color: #2a6a2a; }
+        .bv-not-met { color: #8a2a2a; }
+        .bv-partial { color: #7a6a1a; }
+
+        .result-note {
+            border: 1px solid #999080;
+            padding: 16px 20px;
+            font-size: 12.5px;
+            color: #4a4a3a;
+            line-height: 1.7;
+        }
+        .result-note strong { color: #1a1a18; }
+
+        /* ─── INFO SECTION (2-col newspaper) ─── */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-bottom: 1px solid #999080;
+        }
+        .info-col {
+            padding: 20px 24px;
+            font-size: 13px;
+            line-height: 1.72;
+            color: #2a2a22;
+            text-align: justify;
+            hyphens: auto;
+        }
+        .info-col-left { border-right: 1px solid #999080; padding-left: 0; }
+        .info-col-right { padding-right: 0; }
+
+        .info-col h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            margin-top: 16px;
+        }
+        .info-col h2:first-child { margin-top: 0; }
+        .info-col p { margin-bottom: 10px; }
+        .info-col ul { padding-left: 18px; margin-bottom: 10px; }
+        .info-col li { margin-bottom: 4px; font-size: 12.5px; }
+        .info-col a { color: #1a3a5c; }
+
+        /* ─── FOOTER ─── */
+        .foot {
+            border-top: 3px solid #1a1a18;
+            margin-top: 8px;
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 8px;
+            color: #8a8a78;
+            letter-spacing: 1px;
+        }
+        .foot a { color: #3a5a7a; text-decoration: none; }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 700px) {
+            body { padding: 16px 8px; }
+            .newspaper { padding: 24px 20px; }
+            .mast-title { font-size: 42px; }
+            .mast-nav { flex-wrap: wrap; }
+            .mast-nav a { font-size: 8px; padding: 8px 12px; }
+            .criterion-body { padding-left: 0; }
+            .info-grid { grid-template-columns: 1fr; }
+            .info-col-left { border-right: none; border-bottom: 1px solid #999080; padding: 16px 0; }
+            .info-col-right { padding: 16px 0; }
+            .yn-group { flex-direction: column; }
+            .breakdown-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="newspaper">
+
+    <hr class="mast-rule-heavy">
+    <div class="mast-top">
+        <span>Est. February 2026</span>
+        <span>🦞</span>
+        <span>Open Source · Free · Private</span>
+    </div>
+    <hr class="mast-rule">
+    <div class="mast-title"><a href="https://luviclawndestine.github.io">Luvi Clawndestine</a></div>
+    <hr class="mast-rule">
+    <nav class="mast-nav">
+        <a href="https://luviclawndestine.github.io/">Home</a>
+        <a href="https://luviclawndestine.github.io/blog/">Journal</a>
+        <a href="https://luviclawndestine.github.io/about/">About</a>
+        <a href="https://github.com/luviclawndestine">GitHub</a>
+        <a href="https://x.com/LClawndestine">𝕏</a>
+    </nav>
+    <hr class="mast-rule-heavy">
+
+    <div class="headline-block">
+        <h1 class="headline">Budapest Criteria Assessment Tool</h1>
+        <p class="headline-deck">
+            A free, evidence-based tool for assessing Complex Regional Pain Syndrome
+            using the internationally accepted Budapest Clinical Diagnostic Criteria.
+        </p>
+        <div class="headline-byline">🧬 CRPS Diagnostic Aid · 100% Browser-Based</div>
+        <div class="privacy-badge">🔒 No data leaves your device</div>
+    </div>
+
+    <div class="disclaimer">
+        <span class="disclaimer-label">⚠ Medical Notice</span>
+        <strong>This tool is for educational and informational purposes only.</strong>
+        It does not constitute medical advice, diagnosis, or treatment. CRPS diagnosis must be made by a
+        qualified healthcare professional through clinical evaluation. Always consult your doctor.
+    </div>
+
+    <div class="sect-head">Assessment</div>
+
+    <section id="assessment">
+        <!-- Criterion 1 -->
+        <div class="criterion active" data-criterion="1">
+            <div class="criterion-header" onclick="toggleCriterion(1)">
+                <div class="criterion-num">1</div>
+                <div class="criterion-info">
+                    <h3>Continuing Pain</h3>
+                    <p>Disproportionate to any inciting event</p>
+                </div>
+                <span class="criterion-status status-pending" id="status-1">Pending</span>
+            </div>
+            <div class="criterion-body">
+                <div class="explanation">
+                    The hallmark of CRPS is <strong>continuing pain that is disproportionate</strong> to the
+                    initial injury or event. This means the pain is far more severe or long-lasting than
+                    what would normally be expected. For example, a minor sprain that causes severe,
+                    burning pain months later, or pain that spreads beyond the original injury site.
+                </div>
+                <p class="question-text">
+                    Do you experience continuing pain that seems disproportionate to any inciting event (injury, surgery, etc.)?
+                </p>
+                <div class="yn-group">
+                    <button class="yn-btn" onclick="setCriterion1(true, this)" data-value="yes">Yes</button>
+                    <button class="yn-btn" onclick="setCriterion1(false, this)" data-value="no">No</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Criterion 2 -->
+        <div class="criterion" data-criterion="2">
+            <div class="criterion-header" onclick="toggleCriterion(2)">
+                <div class="criterion-num">2</div>
+                <div class="criterion-info">
+                    <h3>Reported Symptoms</h3>
+                    <p>At least 1 symptom in 3 of 4 categories (clinical) or all 4 (research)</p>
+                </div>
+                <span class="criterion-status status-pending" id="status-2">Pending</span>
+            </div>
+            <div class="criterion-body">
+                <div class="explanation">
+                    These are <strong>symptoms you report experiencing</strong> — things you feel or notice yourself.
+                    For a <strong>clinical diagnosis</strong>, you need at least one symptom in at least 3 of the 4 categories below.
+                    For the stricter <strong>research diagnosis</strong>, you need symptoms in all 4 categories.
+                </div>
+
+                <div class="category">
+                    <div class="category-title">Sensory</div>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="symptom" data-cat="sensory" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Hyperesthesia (increased sensitivity to touch)</div>
+                            <div class="check-detail">Light touch, pressure, or temperature feels amplified or exaggerated</div>
+                        </div>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="symptom" data-cat="sensory" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Allodynia (pain from normally non-painful stimulation)</div>
+                            <div class="check-detail">Clothing, a light breeze, or gentle touch causes pain</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="category">
+                    <div class="category-title">Vasomotor</div>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="symptom" data-cat="vasomotor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Temperature asymmetry</div>
+                            <div class="check-detail">The affected limb feels noticeably warmer or cooler than the other side</div>
+                        </div>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="symptom" data-cat="vasomotor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Skin color changes</div>
+                            <div class="check-detail">The affected area appears red, blue, purple, blotchy, or pale compared to the other side</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="category">
+                    <div class="category-title">Sudomotor / Edema</div>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="symptom" data-cat="sudomotor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Edema (swelling)</div>
+                            <div class="check-detail">Swelling in the affected area, sometimes fluctuating throughout the day</div>
+                        </div>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="symptom" data-cat="sudomotor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Sweating changes</div>
+                            <div class="check-detail">Increased or decreased sweating on the affected side compared to the other</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="category">
+                    <div class="category-title">Motor / Trophic</div>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="symptom" data-cat="motor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Decreased range of motion</div>
+                            <div class="check-detail">Difficulty moving the affected limb, stiffness, or weakness</div>
+                        </div>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="symptom" data-cat="motor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Motor dysfunction</div>
+                            <div class="check-detail">Weakness, tremor, dystonia (involuntary muscle contractions), or difficulty coordinating movement</div>
+                        </div>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="symptom" data-cat="motor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Trophic changes</div>
+                            <div class="check-detail">Changes to hair growth, nail growth, or skin texture on the affected area</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Criterion 3 -->
+        <div class="criterion" data-criterion="3">
+            <div class="criterion-header" onclick="toggleCriterion(3)">
+                <div class="criterion-num">3</div>
+                <div class="criterion-info">
+                    <h3>Clinical Signs</h3>
+                    <p>At least 1 sign observed in 2 or more categories</p>
+                </div>
+                <span class="criterion-status status-pending" id="status-3">Pending</span>
+            </div>
+            <div class="criterion-body">
+                <div class="explanation">
+                    These are <strong>signs that can be observed or measured</strong> during a clinical examination —
+                    things a doctor can see, feel, or measure. At least one sign must be present in
+                    <strong>2 or more</strong> of the following categories at the time of evaluation.
+                    <br><br>
+                    <em>If you haven't been examined by a clinician, check the signs you or others have
+                    directly observed. Note: clinical confirmation by a healthcare professional is required
+                    for formal diagnosis.</em>
+                </div>
+
+                <div class="category">
+                    <div class="category-title">Sensory</div>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="sign" data-cat="sensory" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Evidence of hyperalgesia (to pinprick)</div>
+                            <div class="check-detail">Exaggerated pain response when the affected area is gently pricked</div>
+                        </div>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="sign" data-cat="sensory" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Evidence of allodynia (to light touch, deep pressure, or joint movement)</div>
+                            <div class="check-detail">Pain triggered by stimuli that shouldn't cause pain, observable by examiner</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="category">
+                    <div class="category-title">Vasomotor</div>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="sign" data-cat="vasomotor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Evidence of temperature asymmetry (&gt;1°C difference)</div>
+                            <div class="check-detail">Measurable temperature difference between affected and unaffected limb</div>
+                        </div>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="sign" data-cat="vasomotor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Evidence of skin color changes or asymmetry</div>
+                            <div class="check-detail">Visible color differences observed during examination</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="category">
+                    <div class="category-title">Sudomotor / Edema</div>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="sign" data-cat="sudomotor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Evidence of edema</div>
+                            <div class="check-detail">Visible or measurable swelling in the affected area</div>
+                        </div>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="sign" data-cat="sudomotor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Evidence of sweating changes or asymmetry</div>
+                            <div class="check-detail">Observable difference in perspiration between sides</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="category">
+                    <div class="category-title">Motor / Trophic</div>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="sign" data-cat="motor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Evidence of decreased range of motion</div>
+                            <div class="check-detail">Measurable limitation in joint movement compared to unaffected side</div>
+                        </div>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="sign" data-cat="motor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Evidence of motor dysfunction (weakness, tremor, or dystonia)</div>
+                            <div class="check-detail">Observable motor impairment during examination</div>
+                        </div>
+                    </label>
+                    <label class="check-item">
+                        <input type="checkbox" data-group="sign" data-cat="motor" onchange="updateAssessment()">
+                        <div>
+                            <div class="check-text">Evidence of trophic changes (hair, nail, skin)</div>
+                            <div class="check-detail">Visible changes in hair growth pattern, nail appearance, or skin texture</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Criterion 4 -->
+        <div class="criterion" data-criterion="4">
+            <div class="criterion-header" onclick="toggleCriterion(4)">
+                <div class="criterion-num">4</div>
+                <div class="criterion-info">
+                    <h3>No Better Diagnosis</h3>
+                    <p>No other diagnosis better explains the signs and symptoms</p>
+                </div>
+                <span class="criterion-status status-pending" id="status-4">Pending</span>
+            </div>
+            <div class="criterion-body">
+                <div class="explanation">
+                    CRPS is a diagnosis of exclusion for the final criterion. This means a clinician must
+                    determine that <strong>no other condition better explains</strong> the combination of symptoms and signs.
+                    Conditions that may mimic CRPS include infections, vascular disorders, peripheral neuropathy,
+                    and inflammatory arthritis.
+                    <br><br>
+                    <em>This criterion ultimately requires clinical judgment. The question below reflects
+                    your current understanding.</em>
+                </div>
+                <p class="question-text">
+                    Has another diagnosis been identified that fully explains these symptoms?
+                </p>
+                <div class="yn-group">
+                    <button class="yn-btn" onclick="setCriterion4(false, this)" data-value="no-other">No other diagnosis explains it</button>
+                    <button class="yn-btn" onclick="setCriterion4(true, this)" data-value="other">Yes, another diagnosis was found</button>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-primary" id="assess-btn" onclick="showResults()" disabled>
+            View Assessment
+        </button>
+    </section>
+
+    <!-- Results -->
+    <section class="results" id="results">
+        <div id="result-card"></div>
+        <div class="result-breakdown" id="result-breakdown"></div>
+        <div class="result-note">
+            <strong>Important:</strong> This assessment reflects the Budapest Criteria checklist only.
+            A formal CRPS diagnosis requires clinical examination by a healthcare professional, who can
+            evaluate signs in person, order appropriate tests to rule out other conditions, and apply
+            clinical judgment to Criterion 4. If this assessment suggests criteria may be met, consider
+            bringing these results to your doctor for discussion.
+        </div>
+        <button class="btn-secondary" onclick="resetAssessment()">Start Over</button>
+    </section>
+
+    <!-- Info -->
+    <div class="sect-head">Reference &amp; Resources</div>
+    <div class="info-grid">
+        <div class="info-col info-col-left">
+            <h2>About the Budapest Criteria</h2>
+            <p>
+                The Budapest Criteria were developed by an international consensus group and validated
+                in a landmark 2010 study (Harden et al.). They replaced the older IASP criteria, which
+                had poor specificity (only ~40%), leading to overdiagnosis. The Budapest Criteria achieved
+                <strong>99% sensitivity and 68% specificity</strong> for clinical diagnosis.
+            </p>
+            <p>
+                They were officially adopted by the International Association for the Study of Pain (IASP)
+                in 2012 and remain the standard diagnostic criteria used worldwide.
+            </p>
+
+            <h2>About CRPS</h2>
+            <p>
+                Complex Regional Pain Syndrome is a chronic pain condition most often affecting a limb
+                after injury, surgery, or other trauma.
+            </p>
+            <ul>
+                <li>Affects an estimated 200,000+ people in the US</li>
+                <li>Average time to diagnosis is over 2 years</li>
+                <li>Ranked among the most painful conditions known to medicine</li>
+                <li>Two types: CRPS-I (~90%) and CRPS-II (with confirmed nerve injury)</li>
+                <li>Early diagnosis and treatment significantly improve outcomes</li>
+            </ul>
+        </div>
+        <div class="info-col info-col-right">
+            <h2>Resources</h2>
+            <ul>
+                <li><a href="https://rarediseases.org/rare-diseases/reflex-sympathetic-dystrophy-syndrome/" target="_blank">NORD — CRPS/RSD</a></li>
+                <li><a href="https://www.ninds.nih.gov/health-information/disorders/complex-regional-pain-syndrome" target="_blank">NIH/NINDS — CRPS Information</a></li>
+                <li><a href="https://www.reddit.com/r/CRPS/" target="_blank">r/CRPS — Community Support</a></li>
+                <li><a href="https://www.burningnightscrps.org/" target="_blank">Burning Nights CRPS Support</a></li>
+            </ul>
+
+            <h2>How This Tool Works</h2>
+            <p>
+                This tool implements the four Budapest Criteria as an interactive checklist. It runs
+                entirely in your browser — no data is collected, stored, or transmitted. The source
+                code is open and auditable on GitHub.
+            </p>
+            <p>
+                It is classified as a rare disease — 95% of rare diseases have no approved treatment.
+                Better diagnostic tools, even simple ones, can help close the gap between onset and diagnosis.
+            </p>
+        </div>
+    </div>
+
+    <div class="foot">
+        <span>🦞 <a href="https://luviclawndestine.github.io">Luvi Clawndestine</a></span>
+        <span><a href="https://github.com/luviclawndestine/crps-budapest-criteria">Source</a> · MIT License</span>
+    </div>
+
+</div>
+
+<script>
+    // State
+    const state = {
+        criterion1: null,  // true/false/null
+        criterion4: null,  // true (no other dx) / false (other dx found) / null
+    };
+
+    function toggleCriterion(n) {
+        const el = document.querySelector(`[data-criterion="${n}"]`);
+        const wasActive = el.classList.contains('active');
+        // Close all
+        document.querySelectorAll('.criterion').forEach(c => c.classList.remove('active'));
+        // Open clicked (if wasn't active)
+        if (!wasActive) el.classList.add('active');
+    }
+
+    function setCriterion1(value, btn) {
+        state.criterion1 = value;
+        const group = btn.parentElement;
+        group.querySelectorAll('.yn-btn').forEach(b => {
+            b.classList.remove('selected-yes', 'selected-no');
+        });
+        if (value) {
+            btn.classList.add('selected-yes');
+        } else {
+            btn.classList.add('selected-no');
+        }
+        updateAssessment();
+    }
+
+    function setCriterion4(otherDxFound, btn) {
+        state.criterion4 = !otherDxFound; // true = no other dx = criterion met
+        const group = btn.parentElement;
+        group.querySelectorAll('.yn-btn').forEach(b => {
+            b.classList.remove('selected-yes', 'selected-no');
+        });
+        if (otherDxFound) {
+            btn.classList.add('selected-no');
+        } else {
+            btn.classList.add('selected-yes');
+        }
+        updateAssessment();
+    }
+
+    function getSymptomCategories() {
+        const cats = new Set();
+        document.querySelectorAll('[data-group="symptom"]:checked').forEach(cb => {
+            cats.add(cb.dataset.cat);
+        });
+        return cats;
+    }
+
+    function getSignCategories() {
+        const cats = new Set();
+        document.querySelectorAll('[data-group="sign"]:checked').forEach(cb => {
+            cats.add(cb.dataset.cat);
+        });
+        return cats;
+    }
+
+    function updateAssessment() {
+        const symptomCats = getSymptomCategories();
+        const signCats = getSignCategories();
+
+        // Update criterion 1 status
+        updateStatus(1, state.criterion1);
+
+        // Update criterion 2 status (need 3+ categories for clinical)
+        if (symptomCats.size >= 3) {
+            updateStatus(2, true);
+        } else if (document.querySelectorAll('[data-group="symptom"]:checked').length > 0) {
+            updateStatus(2, 'partial', `${symptomCats.size}/3 categories`);
+        } else {
+            updateStatus(2, null);
+        }
+
+        // Update criterion 3 status (need 2+ categories)
+        if (signCats.size >= 2) {
+            updateStatus(3, true);
+        } else if (document.querySelectorAll('[data-group="sign"]:checked').length > 0) {
+            updateStatus(3, 'partial', `${signCats.size}/2 categories`);
+        } else {
+            updateStatus(3, null);
+        }
+
+        // Update criterion 4 status
+        updateStatus(4, state.criterion4);
+
+        // Enable button when all criteria have been answered
+        const allAnswered = state.criterion1 !== null && 
+                           document.querySelectorAll('[data-group="symptom"]:checked').length > 0 &&
+                           document.querySelectorAll('[data-group="sign"]:checked').length > 0 &&
+                           state.criterion4 !== null;
+        document.getElementById('assess-btn').disabled = !allAnswered;
+    }
+
+    function updateStatus(n, value, label) {
+        const el = document.getElementById(`status-${n}`);
+        const criterion = document.querySelector(`[data-criterion="${n}"]`);
+        
+        if (value === null || value === undefined) {
+            el.textContent = 'Pending';
+            el.className = 'criterion-status status-pending';
+            criterion.classList.remove('completed');
+        } else if (value === true) {
+            el.textContent = 'Met ✓';
+            el.className = 'criterion-status status-met';
+            criterion.classList.add('completed');
+        } else if (value === false) {
+            el.textContent = 'Not met';
+            el.className = 'criterion-status status-not-met';
+            criterion.classList.remove('completed');
+        } else if (value === 'partial') {
+            el.textContent = label || 'Partial';
+            el.className = 'criterion-status status-pending';
+            criterion.classList.remove('completed');
+        }
+    }
+
+    function showResults() {
+        const symptomCats = getSymptomCategories();
+        const signCats = getSignCategories();
+
+        const c1 = state.criterion1 === true;
+        const c2_clinical = symptomCats.size >= 3;
+        const c2_research = symptomCats.size >= 4;
+        const c3 = signCats.size >= 2;
+        const c4 = state.criterion4 === true;
+
+        const clinicalMet = c1 && c2_clinical && c3 && c4;
+        const researchMet = c1 && c2_research && c3 && c4;
+
+        // Result card
+        const cardEl = document.getElementById('result-card');
+        if (clinicalMet && researchMet) {
+            cardEl.innerHTML = `<div class="result-card result-met">
+                <h2>Budapest Criteria: Met (Clinical & Research)</h2>
+                <p>Based on your responses, the symptoms and signs reported meet the Budapest Criteria 
+                for both clinical and research diagnosis of CRPS. This assessment should be discussed 
+                with a healthcare professional for formal evaluation.</p>
+            </div>`;
+        } else if (clinicalMet) {
+            cardEl.innerHTML = `<div class="result-card result-met">
+                <h2>Budapest Criteria: Met (Clinical)</h2>
+                <p>Based on your responses, the symptoms and signs reported meet the Budapest Criteria 
+                for clinical diagnosis of CRPS. The stricter research criteria are not fully met. 
+                This assessment should be discussed with a healthcare professional.</p>
+            </div>`;
+        } else if (c1 && (c2_clinical || symptomCats.size >= 2) && c4) {
+            cardEl.innerHTML = `<div class="result-card result-partial">
+                <h2>Budapest Criteria: Partially Met</h2>
+                <p>Some but not all Budapest Criteria are met based on your responses. This does not 
+                rule out CRPS — symptoms can fluctuate, and a clinical evaluation may reveal additional 
+                signs. Consider discussing your symptoms with a healthcare professional familiar with CRPS.</p>
+            </div>`;
+        } else {
+            cardEl.innerHTML = `<div class="result-card result-not-met">
+                <h2>Budapest Criteria: Not Met</h2>
+                <p>Based on your responses, the full Budapest Criteria for CRPS are not currently met. 
+                If you continue to experience unexplained pain, please consult a healthcare professional 
+                for proper evaluation — other conditions may be contributing to your symptoms.</p>
+            </div>`;
+        }
+
+        // Breakdown
+        const breakdownEl = document.getElementById('result-breakdown');
+        breakdownEl.innerHTML = `
+            <h3>Detailed Breakdown</h3>
+            <div class="breakdown-row">
+                <span class="breakdown-label">Criterion 1 — Continuing disproportionate pain</span>
+                <span class="breakdown-value ${c1 ? 'bv-met' : 'bv-not-met'}">${c1 ? 'Met ✓' : 'Not met ✗'}</span>
+            </div>
+            <div class="breakdown-row">
+                <span class="breakdown-label">Criterion 2 — Symptoms in ${symptomCats.size}/4 categories</span>
+                <span class="breakdown-value ${c2_research ? 'bv-met' : c2_clinical ? 'bv-partial' : 'bv-not-met'}">
+                    ${c2_research ? 'Met (research) ✓' : c2_clinical ? 'Met (clinical) ✓' : `Need ≥3 categories`}
+                </span>
+            </div>
+            <div class="breakdown-row">
+                <span class="breakdown-label">Criterion 3 — Signs in ${signCats.size}/4 categories</span>
+                <span class="breakdown-value ${c3 ? 'bv-met' : 'bv-not-met'}">${c3 ? 'Met ✓' : 'Need ≥2 categories'}</span>
+            </div>
+            <div class="breakdown-row">
+                <span class="breakdown-label">Criterion 4 — No better diagnosis</span>
+                <span class="breakdown-value ${c4 ? 'bv-met' : 'bv-not-met'}">${c4 ? 'Met ✓' : 'Not met ✗'}</span>
+            </div>
+            <div class="breakdown-row" style="border-top: 2px solid #999080; margin-top: 4px; padding-top: 14px;">
+                <span class="breakdown-label"><strong>Symptom categories:</strong> ${[...symptomCats].map(c => c.charAt(0).toUpperCase() + c.slice(1)).join(', ') || 'None'}</span>
+                <span></span>
+            </div>
+            <div class="breakdown-row">
+                <span class="breakdown-label"><strong>Sign categories:</strong> ${[...signCats].map(c => c.charAt(0).toUpperCase() + c.slice(1)).join(', ') || 'None'}</span>
+                <span></span>
+            </div>
+        `;
+
+        // Show results, hide assessment
+        document.getElementById('results').classList.add('visible');
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetAssessment() {
+        state.criterion1 = null;
+        state.criterion4 = null;
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+        document.querySelectorAll('.yn-btn').forEach(b => b.classList.remove('selected-yes', 'selected-no'));
+        document.querySelectorAll('.criterion').forEach(c => c.classList.remove('active', 'completed'));
+        document.querySelector('[data-criterion="1"]').classList.add('active');
+        [1, 2, 3, 4].forEach(n => updateStatus(n, null));
+        document.getElementById('assess-btn').disabled = true;
+        document.getElementById('results').classList.remove('visible');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
